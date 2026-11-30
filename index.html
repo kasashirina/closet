@@ -376,6 +376,53 @@ textarea.inp{height:auto;min-height:72px;padding:10px 12px;resize:vertical}
  .minis{gap:1px}.minis .mini{border-radius:4px;background:transparent}
  .sheet{padding:18px}
 }
+
+/* v3: columns, detail, modal */
+.colbar{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:var(--sub);font-size:13px;font-weight:800}
+.colbar svg{width:18px;height:18px;flex:none}
+.colbar input{flex:0 1 220px;accent-color:#3b4163;height:28px;margin:0}
+.colbar b{min-width:2.6em;color:var(--ink)}
+.grid.gc1{grid-template-columns:minmax(0,1fr)!important;max-width:440px;margin:0 auto}
+.grid.gc2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.grid.gc3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 10px!important}
+.grid.gc4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px 8px!important}
+.grid.gc5{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px 6px!important}
+.grid.gc3 .frame{--ip:7px;border-radius:14px}.grid.gc4 .frame,.grid.gc5 .frame{--ip:5px;border-radius:12px}
+.grid.gc4 .card b,.grid.gc5 .card b{font-size:11px;margin-top:3px}
+.grid.gc5 .nimg{display:none}
+.bulk{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.brow{padding:6px;border-radius:14px;gap:6px}
+.brow .x{width:28px;height:28px;top:-2px;right:-2px;font-size:13px}
+.brow small{font-size:11px!important;gap:4px!important;white-space:nowrap;overflow:hidden}
+.brow select.inp{font-size:12px;min-height:0;height:36px;padding:0 22px 0 8px;background-position:right 6px center;background-size:11px;border-radius:12px}
+.modal{overscroll-behavior:contain;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.sheet{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:30px}
+.sfoot{margin-bottom:10px}
+.det{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px}
+.dimg{position:relative}
+.det .pv{max-width:none;padding:14px;--ip:14px}
+.dnav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;z-index:2;padding:0}
+.dnav svg{width:20px;height:20px}.dnav.prev{left:-12px}.dnav.next{right:-12px}
+.ddots{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.ddots button{width:50px;height:50px;border-radius:12px;border:2px solid var(--rule);background:var(--soft);padding:3px;position:relative}
+.ddots button.on{border-color:var(--line)}
+.ddots img{width:100%;height:100%;object-fit:contain;display:block}
+.dinfo h2{margin-bottom:12px;word-break:break-word}
+.dinfo dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;font-size:14px}
+.dinfo dt{color:var(--sub);font-weight:800;white-space:nowrap}
+.dinfo dd{margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;word-break:break-word}
+.dmemo{margin-top:14px;white-space:pre-wrap;font-size:14px;background:var(--soft);border-radius:12px;padding:10px 12px;word-break:break-word}
+.dsec{margin-top:16px}.dsec>span{display:block;font-size:13px;color:var(--sub);font-weight:800;margin-bottom:6px}
+.dstrip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;overscroll-behavior-x:contain}
+.dstrip button{flex:none;width:66px;border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:var(--soft)}
+.dstrip img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.dstrip.vs img{aspect-ratio:1;object-fit:contain;padding:4px}
+.dstrip .ill{display:block;width:100%;aspect-ratio:1;padding:6px}
+.dstrip small{display:block;font-size:10px;text-align:center;padding:2px 0;background:var(--card);border-top:2px solid var(--line)}
+.dcnt{margin-right:auto;align-self:center;color:var(--sub);font-weight:800;font-size:13px}
+.det.anim{animation:dfade .18s ease}
+@keyframes dfade{from{opacity:.35;transform:translateX(var(--dx,0))}to{opacity:1;transform:none}}
+@media(max-width:600px){.det{grid-template-columns:1fr;gap:16px}.det .pv{max-width:300px;margin:0 auto}.dnav.prev{left:0}.dnav.next{right:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -669,13 +716,14 @@ function vCloset(){
     if(S.sub3!=='all'&&S.sub3!=='none'&&!o3.includes(S.sub3))S.sub3='all';
     if(o3.length)subChips+=`<div class="chips cchips subs subs2" style="--cc:${cc}"><button class="chip ${S.sub3==='all'?'on':''}" data-act="sub3" data-v="all">${esc(S.sub2)}全部<small>${shown.length}</small></button>${o3.map(x=>{const n=shown.filter(i=>i.sub3===x).length;return `<button class="chip ${S.sub3===x?'on':''} ${n?'':'zero'}" data-act="sub3" data-v="${esc(x)}">${esc(x)}<small>${n}</small></button>`}).join('')}${n3?`<button class="chip ${S.sub3==='none'?'on':''}" data-act="sub3" data-v="none">未分類<small>${n3}</small></button>`:''}</div>`;
     if(S.sub3==='none')shown=shown.filter(i=>!i.sub3);else if(S.sub3!=='all')shown=shown.filter(i=>i.sub3===S.sub3)}}}
- if(S.sort==='new')shown.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ S.shownIds=null;if(S.sort==='new')shown.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
  else shown.sort((a,b)=>(a.name||CATN[a.cat]||'').localeCompare(b.name||CATN[b.cat]||'','ja')||(b.createdAt||0)-(a.createdAt||0));
+ S.shownIds=shown.map(i=>i.id);
  const chips=`<div class="chips cchips"><button class="chip ${S.cat==='all'?'on':''}" data-act="cat" data-v="all">すべて<small>${items.length}</small></button>${CATS.map(c=>`<button class="chip ${S.cat===c.k?'on':''}" style="--cc:${CATCOL[c.k][0]}" data-act="cat" data-v="${c.k}">${c.n}<small>${items.filter(i=>i.cat===c.k).length}</small></button>`).join('')}</div>`;
  if(!all.length)return `<section class="sec"><div class="hd"><h2>CLOSET</h2><span>手持ちの服</span></div>${emptyCloset()}</section>`;
  const tools=`<div class="r3"><button class="tb" data-act="sort" aria-label="並び替え"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/></svg>${S.sort==='new'?'追加日順':'名前順'}</button>${S.selMode?'':`<button class="tb" data-act="sel-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="m8 12 3 3 5-6"/></svg>選択</button>`}</div>`;
  return `<section class="sec" style="--cc:${cc}"><div class="hd tight"><h2>${S.cat==='all'?'ALL ITEMS':esc(CATN[S.cat])}</h2><span>${shown.length} 着</span>${tools}</div>${chips}${subChips}
- ${shown.length?`<div class="grid">${shown.map(i=>{const n=imgsOf(i).length;const on=S.sel.has(i.id);return `<button class="card ${S.selMode?'selm':''} ${on?'sel':''}" data-act="card" data-id="${esc(i.id)}" aria-pressed="${on}"><div class="frame" style="background:${cardBg(i.id,S.cat!=='all'?CATCOL[S.cat][2]:'')}">${pic(i)}${n>1?`<span class="nimg">${n}枚</span>`:''}${S.selMode?`<span class="ck">${on?'✓':''}</span>`:''}</div><b>${esc(i.name||CATN[i.cat])}</b></button>`}).join('')}</div>`:`<p class="note">${S.cat!=='all'&&S.sub!=='all'?`「${esc(S.sub==='none'?'未分類':S.sub)}」の服はまだありません。服の編集画面の「種類」で設定するか、「選択」→「種類を変更」でまとめて振り分けられます。`:curSel().length?`${curSel().join('・')}の服がありません。上のバーで「すべて」に切り替えると全部表示されます。`:'該当する服がありません。'}</p>`}</section>`;
+ ${shown.length?`<div class="colbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><input type="range" id="colRange" min="1" max="5" step="1" value="${getCols()}" aria-label="1行に並べる数"><b id="colLbl">${getCols()}列</b></div><div class="grid gc${getCols()}">${shown.map(i=>{const n=imgsOf(i).length;const on=S.sel.has(i.id);return `<button class="card ${S.selMode?'selm':''} ${on?'sel':''}" data-act="card" data-id="${esc(i.id)}" aria-pressed="${on}"><div class="frame" style="background:${cardBg(i.id,S.cat!=='all'?CATCOL[S.cat][2]:'')}">${pic(i)}${n>1?`<span class="nimg">${n}枚</span>`:''}${S.selMode?`<span class="ck">${on?'✓':''}</span>`:''}</div><b>${esc(i.name||CATN[i.cat])}</b></button>`}).join('')}</div>`:`<p class="note">${S.cat!=='all'&&S.sub!=='all'?`「${esc(S.sub==='none'?'未分類':S.sub)}」の服はまだありません。服の編集画面の「種類」で設定するか、「選択」→「種類を変更」でまとめて振り分けられます。`:curSel().length?`${curSel().join('・')}の服がありません。上のバーで「すべて」に切り替えると全部表示されます。`:'該当する服がありません。'}</p>`}</section>`;
 }
 function renderSelBar(){
  const el=$('#selbar');
@@ -814,6 +862,37 @@ function vAnalysis(){
 
 
 /* ---------- item editor ---------- */
+function getCols(){let n=0;try{n=+localStorage.getItem('closet.cols')}catch(e){}return n>=1&&n<=5?n:(innerWidth<=600?2:4)}
+function openDetail(id){const ids=(S.shownIds||[]).includes(id)?S.shownIds.slice():[id];S.det={ids,i:ids.indexOf(id),img:0};renderDetail();openModal()}
+function detGo(dir){const D=S.det;if(!D||D.ids.length<2)return;D.i=(D.i+dir+D.ids.length)%D.ids.length;D.img=0;renderDetail(dir)}
+const fmtDay=k=>{const [y,m,d]=String(k).split('-');return `${y}/${+m}/${+d}`};
+function renderDetail(dir){const D=S.det;if(!D)return;
+ D.ids=D.ids.filter(x=>S.items.has(x));if(!D.ids.length){closeModal();return}if(D.i>=D.ids.length)D.i=D.ids.length-1;
+ const id=D.ids[D.i];const it={id,...S.items.get(id)};
+ const imgs=imgsOf(it).map(p=>safeSrc(p.url)).filter(Boolean);if(D.img>=imgs.length)D.img=0;
+ const c=CATS.find(x=>x.k===it.cat);const cn=c?c.n:'その他';const st=stats().get(id);
+ const vs=it.group?list().filter(x=>x.group===it.group&&x.id!==id):[];
+ const looks=[...S.days.keys()].sort().reverse().filter(k=>(S.days.get(k).items||[]).includes(id));
+ const lph=looks.map(k=>({k,p:photosOf(S.days.get(k))[0]})).filter(x=>x.p&&safeSrc(x.p.url)).slice(0,12);
+ const hex=/^#[0-9a-f]{6}$/i.test(it.color||'')?it.color:(HEX[it.color]||'');
+ const rows=[['分類',esc([cn,it.sub,it.sub2,it.sub3].filter(Boolean).join(' › '))],['色',`${hex?`<span class="sw" style="background:${hex};width:16px;height:16px"></span>`:''}${esc(it.color||'')}`],['シーズン',allYear(it)?'通年':esc(SEASONS.filter(x=>(it.seasons||[]).includes(x)).join('・'))]];
+ if(it.brand)rows.push(['ブランド',esc(it.brand)]);
+ if(it.price!==''&&it.price!=null&&!isNaN(+it.price))rows.push(['値段','¥'+(+it.price).toLocaleString('ja-JP')]);
+ rows.push(['着用',st?`${st.n}回<span style="color:var(--sub)">（最後 ${fmtDay(st.last)}）</span>`:'<span style="color:var(--sub)">まだ記録なし</span>']);
+ if(it.createdAt){const t=new Date(it.createdAt);rows.push(['登録日',`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`])}
+ const arrow=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+ const bg=cardBg(id,CATCOL[it.cat]?CATCOL[it.cat][2]:'');
+ $('#sheet').innerHTML=`<div class="det ${dir?'anim':''}" style="--dx:${dir>0?'28px':dir<0?'-28px':'0'}"><div class="dpic"><div class="dimg"><div class="pv" style="background:${bg}">${imgs.length?`<img src="${esc(imgs[D.img])}" alt="">`:ill(defIll(it),it.color)}</div>
+  ${D.ids.length>1?`<button class="dnav prev" data-act="det-go" data-v="-1" aria-label="前の服">${arrow('M15 5l-7 7 7 7')}</button><button class="dnav next" data-act="det-go" data-v="1" aria-label="次の服">${arrow('M9 5l7 7-7 7')}</button>`:''}</div>
+  ${imgs.length>1?`<div class="ddots">${imgs.map((u,j)=>`<button class="${j===D.img?'on':''}" data-act="det-img" data-i="${j}" aria-label="${j+1}枚目の写真"><img src="${esc(u)}" alt=""></button>`).join('')}</div>`:''}</div>
+  <div class="dinfo"><h2>${esc(it.name||cn)}</h2><dl>${rows.map(([a,v])=>`<dt>${a}</dt><dd>${v}</dd>`).join('')}</dl>
+  ${it.memo?`<div class="dmemo">${esc(it.memo)}</div>`:''}
+  ${vs.length?`<div class="dsec"><span>色違い</span><div class="dstrip vs">${vs.map(v=>`<button data-act="det-open" data-id="${esc(v.id)}" aria-label="${esc(v.name||v.color||'色違い')}">${pic(v)}<small>${esc(v.color||'')}</small></button>`).join('')}</div></div>`:''}
+  ${lph.length?`<div class="dsec"><span>着画（${looks.length}日）</span><div class="dstrip">${lph.map(({k,p})=>`<button data-act="det-look" data-k="${k}" aria-label="${fmtDay(k)}のコーデ" style="background:${p.bg&&BGC[p.bg]?BGC[p.bg]:'var(--soft)'}"><img src="${esc(safeSrc(p.url))}" alt="" loading="lazy"><small>${fmtDay(k).slice(5)}</small></button>`).join('')}</div></div>`:''}
+  </div></div>
+ <div class="sfoot">${D.ids.length>1?`<span class="dcnt">${D.i+1} / ${D.ids.length}</span>`:''}<button class="btn ghost" data-act="close">閉じる</button><button class="btn pink" data-act="det-edit">編集</button></div>`;
+ const sh=$('#sheet');if(dir)sh.scrollTop=0;
+}
 function openItem(id){
  const it=id?S.items.get(id):null;
  S.draft=it?{id,...it,sub:it.sub||'',sub2:it.sub2||'',sub3:it.sub3||'',seasons:[...(it.seasons||[])],allYear:allYear(it)}:{id:null,name:'',sub:S.cat!=='all'&&S.sub!=='all'&&S.sub!=='none'?S.sub:'',cat:S.cat!=='all'?S.cat:'tops',color:'白',seasons:[],allYear:true,brand:'',price:'',memo:'',illus:null,createdAt:null};
@@ -877,72 +956,98 @@ async function saveItem(){
   const data={group:d.group||'',name:d.name.trim(),cat:d.cat,sub:(d.sub||'').slice(0,30),sub2:d.sub?(d.sub2||'').slice(0,30):'',sub3:d.sub&&d.sub2?(d.sub3||'').slice(0,30):'',color:d.color,allYear:ay,seasons:ay?[]:d.seasons,brand:d.brand.trim(),price:d.price===''?'':Math.max(0,+d.price||0),memo:d.memo,illus:d.illus||null,imgs:out,createdAt:d.createdAt||Date.now()};
   await store.saveItem(id,data);
   if(d.groupFrom){const o=S.items.get(d.groupFrom);if(o&&o.group!==d.group)await store.saveItem(d.groupFrom,{...o,group:d.group})}
-  closeModal();toast('保存しました');S.sug.res=null;
+  const back=d.fromDet;closeModal();toast('保存しました');S.sug.res=null;
+  if(back){S.det={...back,img:0};const t0=Date.now();const wait=()=>{if(S.det&&!$('#modal').classList.contains('open')&&S.items.has(back.ids[back.i])){renderDetail();openModal()}else if(Date.now()-t0<1500&&S.det)setTimeout(wait,80)};wait()}
  }catch(e){toast(e&&e.code==='quota_exceeded'?'保存容量がいっぱいです':'保存できませんでした');if(btn){btn.disabled=false;btn.textContent='保存'}}
 }
 /* ---------- image processing (in browser) ---------- */
 function loadImage(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u})}
-function findBand(p,w,h){
- const m=Math.max(2,Math.round(w*.03));const cols=[];for(let x=1;x<=m;x++){cols.push(x);cols.push(w-1-x)}
- const rows=new Array(h);const hist=new Map();const key=c=>(c[0]>>3)+','+(c[1]>>3)+','+(c[2]>>3);
- for(let y=0;y<h;y++){let r=0,g=0,b=0;for(const x of cols){const o=(y*w+x)*4;r+=p[o];g+=p[o+1];b+=p[o+2]}r/=cols.length;g/=cols.length;b/=cols.length;
-  let uni=true;for(const x of cols){const o=(y*w+x)*4;if(Math.abs(p[o]-r)>10||Math.abs(p[o+1]-g)>10||Math.abs(p[o+2]-b)>10){uni=false;break}}
-  rows[y]=uni?[r,g,b]:null;if(uni){const k=key(rows[y]);hist.set(k,(hist.get(k)||0)+1)}}
- let best=null,bc=0;for(const [k,c] of hist)if(c>bc){bc=c;best=k}
- if(!best)return null;
- let R=0,G=0,B=0,n=0;for(const rc of rows)if(rc&&key(rc)===best){R+=rc[0];G+=rc[1];B+=rc[2];n++}
- const bg=[R/n,G/n,B/n];
- const ok=y=>rows[y]&&Math.abs(rows[y][0]-bg[0])<=14&&Math.abs(rows[y][1]-bg[1])<=14&&Math.abs(rows[y][2]-bg[2])<=14;
- let bs=0,be=-1,cs=-1,last=-1,gap=0;
- for(let y=0;y<h;y++){if(ok(y)){if(cs<0)cs=y;last=y;gap=0}else if(cs>=0&&++gap>3){if(last-cs>be-bs){bs=cs;be=last}cs=-1;gap=0}}
- if(cs>=0&&last-cs>be-bs){bs=cs;be=last}
- return be>bs?{bg,y0:bs,y1:be}:null;
-}
-function removeBg(p,w,h,bg){
- const [br,bgg,bb]=bg;const bl=(br+bgg+bb)/3;const N=w*h;
- const light=Math.max(br,bgg,bb)-Math.min(br,bgg,bb)<12&&bl>185;
- const fg=new Uint8Array(N);
- for(let i=0;i<N;i++){const o=i*4,r=p[o],g=p[o+1],b=p[o+2];let bgLike;
-  if(light){const c=Math.max(r,g,b)-Math.min(r,g,b);bgLike=c<=5&&(r+g+b)/3>=bl-34}
-  else bgLike=Math.abs(r-br)<=24&&Math.abs(g-bgg)<=24&&Math.abs(b-bb)<=24;
-  fg[i]=bgLike?0:1}
- const dil=(src,rad)=>{let a=src;for(let t=0;t<rad;t++){const o=new Uint8Array(N);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;o[i]=a[i]||(x>0&&a[i-1])||(x<w-1&&a[i+1])||(y>0&&a[i-w])||(y<h-1&&a[i+w])?1:0}a=o}return a};
- const ero=(src,rad)=>{let a=src;for(let t=0;t<rad;t++){const o=new Uint8Array(N);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;o[i]=a[i]&&(x===0||a[i-1])&&(x===w-1||a[i+1])&&(y===0||a[i-w])&&(y===h-1||a[i+w])?1:0}a=o}return a};
- let m=dil(fg,1);
- const lab=new Int32Array(N),q=new Int32Array(N);let best=0,bestN=0,cur=0;
- for(let s=0;s<N;s++){if(!m[s]||lab[s])continue;cur++;let qh=0,qt=0;q[qt++]=s;lab[s]=cur;
-  while(qh<qt){const i=q[qh++],x=i%w;const nb=[x>0?i-1:-1,x<w-1?i+1:-1,i-w,i+w];for(const j of nb)if(j>=0&&j<N&&m[j]&&!lab[j]){lab[j]=cur;q[qt++]=j}}
-  if(qt>bestN){bestN=qt;best=cur}}
- if(!best)return 1;
- const keep=new Uint8Array(N);for(let i=0;i<N;i++)keep[i]=lab[i]===best?1:0;
- const out=new Uint8Array(N);let qh=0,qt=0;const seed=i=>{if(!keep[i]&&!out[i]){out[i]=1;q[qt++]=i}};
- for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1)}
- while(qh<qt){const i=q[qh++],x=i%w;const nb=[x>0?i-1:-1,x<w-1?i+1:-1,i-w,i+w];for(const j of nb)if(j>=0&&j<N)seed(j)}
- for(let i=0;i<N;i++)keep[i]=out[i]?0:1;
- const fin=ero(keep,1);let removed=0;
- for(let i=0;i<N;i++){if(!fin[i]){p[i*4+3]=0;removed++}}
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(fin[i]&&((x>0&&!fin[i-1])||(x<w-1&&!fin[i+1])||(y>0&&!fin[i-w])||(y<h-1&&!fin[i+w])))p[i*4+3]=170}
- return removed/N;
-}
+function blur3(p,w,h){const o=new Uint8ClampedArray(p.length);
+ for(let y=0;y<h;y++){const y0=y>0?y-1:y,y1=y<h-1?y+1:y;for(let x=0;x<w;x++){const x0=x>0?x-1:x,x1=x<w-1?x+1:x;let r=0,g=0,b=0,n=0;
+  for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){const k=(yy*w+xx)*4;r+=p[k];g+=p[k+1];b+=p[k+2];n++}
+  const k=(y*w+x)*4;o[k]=r/n;o[k+1]=g/n;o[k+2]=b/n;o[k+3]=255}}return o}
+function mDil(a,w,h){const N=w*h,o=new Uint8Array(N);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;o[i]=a[i]||(x>0&&a[i-1])||(x<w-1&&a[i+1])||(y>0&&a[i-w])||(y<h-1&&a[i+w])?1:0}return o}
+function mEro(a,w,h){const N=w*h,o=new Uint8Array(N);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;o[i]=a[i]&&(x===0||a[i-1])&&(x===w-1||a[i+1])&&(y===0||a[i-w])&&(y===h-1||a[i+w])?1:0}return o}
+/* label 4-connected components of mask m (value 1). returns {lab,sizes} sizes[0] unused */
+function mLabel(m,w,h){const N=w*h,lab=new Int32Array(N),Q=new Int32Array(N),sizes=[0];let cur=0;
+ for(let s=0;s<N;s++){if(!m[s]||lab[s])continue;cur++;let qh=0,qt=0;Q[qt++]=s;lab[s]=cur;
+  while(qh<qt){const i=Q[qh++],x=i%w;if(x>0&&m[i-1]&&!lab[i-1]){lab[i-1]=cur;Q[qt++]=i-1}if(x<w-1&&m[i+1]&&!lab[i+1]){lab[i+1]=cur;Q[qt++]=i+1}
+   if(i>=w&&m[i-w]&&!lab[i-w]){lab[i-w]=cur;Q[qt++]=i-w}if(i+w<N&&m[i+w]&&!lab[i+w]){lab[i+w]=cur;Q[qt++]=i+w}}
+  sizes.push(qt)}
+ return {lab,sizes}}
+/* cut the object out of region (rx,ry,rw,rh) of blurred image q (W wide). background = colour along the region border, filled inward from the border */
+function cutRegion(q,W,rx,ry,rw,rh,depth){
+ if(rw<24||rh<24)return null;const N=rw*rh;const at=i=>((ry+((i/rw)|0))*W+rx+i%rw)*4;
+ const bidx=[];for(let x=0;x<rw;x++){bidx.push(x,(rh-1)*rw+x)}for(let y=1;y<rh-1;y++){bidx.push(y*rw,y*rw+rw-1)}
+ const hs=[new Uint32Array(256),new Uint32Array(256),new Uint32Array(256)];
+ for(const i of bidx){const k=at(i);hs[0][q[k]]++;hs[1][q[k+1]]++;hs[2][q[k+2]]++}
+ const med=hh=>{let c=0;for(let v=0;v<256;v++){c+=hh[v];if(c*2>=bidx.length)return v}return 255};
+ const bg=[med(hs[0]),med(hs[1]),med(hs[2])];
+ const dist=k=>Math.max(Math.abs(q[k]-bg[0]),Math.abs(q[k+1]-bg[1]),Math.abs(q[k+2]-bg[2]));
+ const dh=new Uint32Array(256);for(const i of bidx)dh[dist(at(i))]++;
+ let p90=0;{let c=0;for(let v=0;v<256;v++){c+=dh[v];if(c>=bidx.length*.9){p90=v;break}}}
+ if(p90>40)return null;
+ const tol=Math.min(40,Math.max(5,p90+4)),tol2=p90>=6?Math.min(60,Math.round(tol*2.2)):tol;
+ const isbg=new Uint8Array(N),Q=new Int32Array(N);let qh=0,qt=0;
+ for(const i of bidx)if(!isbg[i]&&dist(at(i))<=tol){isbg[i]=1;Q[qt++]=i}
+ const step=(a,b)=>Math.max(Math.abs(q[a]-q[b]),Math.abs(q[a+1]-q[b+1]),Math.abs(q[a+2]-q[b+2]));
+ const tryj=(ki,j)=>{if(isbg[j])return;const kj=at(j);const d=dist(kj);if(d<=tol||(d<=tol2&&step(ki,kj)<=2)){isbg[j]=1;Q[qt++]=j}};
+ while(qh<qt){const i=Q[qh++],x=i%rw,ki=at(i);if(x>0)tryj(ki,i-1);if(x<rw-1)tryj(ki,i+1);if(i>=rw)tryj(ki,i-rw);if(i+rw<N)tryj(ki,i+rw)}
+ let fg=new Uint8Array(N);for(let i=0;i<N;i++)fg[i]=isbg[i]?0:1;
+ fg=mDil(mEro(fg,rw,rh),rw,rh);
+ const {lab,sizes}=mLabel(fg,rw,rh);let main=0;for(let c=1;c<sizes.length;c++)if(sizes[c]>(sizes[main]||0))main=c;
+ if(!main)return null;const minS=Math.max(sizes[main]*.08,N*.0015);
+ let keep=new Uint8Array(N);for(let i=0;i<N;i++)if(lab[i]&&sizes[lab[i]]>=minS)keep[i]=1;
+ /* fill holes, except big holes that are plain background (gaps between straps or handles) */
+ {const out=new Uint8Array(N);let h0=0,h1=0;const sd=i=>{if(!keep[i]&&!out[i]){out[i]=1;Q[h1++]=i}};for(const i of bidx)sd(i);
+  while(h0<h1){const i=Q[h0++],x=i%rw;if(x>0)sd(i-1);if(x<rw-1)sd(i+1);if(i>=rw)sd(i-rw);if(i+rw<N)sd(i+rw)}
+  const hole=new Uint8Array(N);for(let i=0;i<N;i++)hole[i]=!keep[i]&&!out[i]?1:0;
+  const H=mLabel(hole,rw,rh);const bgc=new Uint32Array(H.sizes.length);for(let i=0;i<N;i++)if(H.lab[i]&&isbg[i])bgc[H.lab[i]]++;
+  let area0=0;for(let i=0;i<N;i++)area0+=keep[i];
+  for(let i=0;i<N;i++){const c=H.lab[i];if(c&&!(H.sizes[c]>area0*.02&&bgc[c]>H.sizes[c]*.9))keep[i]=1}}
+ keep=mEro(mDil(keep,rw,rh),rw,rh);
+ let area=0,x0=rw,y0=rh,x1=-1,y1=-1;for(let i=0;i<N;i++)if(keep[i]){area++;const x=i%rw,y=(i/rw)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(area<N*.02||area>N*.93)return null;
+ const bw=x1-x0+1,bh=y1-y0+1,solid=area/(bw*bh);
+ const touch=(x0<=2)+(y0<=2)+(x1>=rw-3)+(y1>=rh-3);
+ if(depth<2&&solid>.9&&bw*bh>N*.06&&bw>40&&bh>40){const r2=cutRegion(q,W,rx+x0+3,ry+y0+3,bw-6,bh-6,depth+1);if(r2)return r2}
+ if(touch>=3)return null;
+ let mx0=rw,my0=rh,mx1=0,my1=0,nk=0;const seenc=new Set();for(let i=0;i<N;i++){const c=lab[i];if(!c)continue;if(sizes[c]>=minS)seenc.add(c);if(c===main){const x=i%rw,y=(i/rw)|0;if(x<mx0)mx0=x;if(x>mx1)mx1=x;if(y<my0)my0=y;if(y>my1)my1=y}}nk=seenc.size;
+ const msolid=sizes[main]/((mx1-mx0+1)*(my1-my0+1));
+ const score=sizes[main]*(1/(1+p90/8))*(touch?.6:1)*(msolid>.9?.3:1)*(nk>2?.6:1);
+ return {mask:keep,rx,ry,rw,rh,bbox:[rx+x0,ry+y0,rx+x1,ry+y1],score}}
+/* horizontal bands of rows that are one flat colour at both edges (app screenshots: the product area) */
+function edgeBands(p,w,h){const m=Math.max(2,Math.round(w*.03));const cols=[];for(let x=1;x<=m;x++)cols.push(x,w-1-x);
+ const rows=new Array(h);for(let y=0;y<h;y++){let r=0,g=0,b=0;for(const x of cols){const o=(y*w+x)*4;r+=p[o];g+=p[o+1];b+=p[o+2]}r/=cols.length;g/=cols.length;b/=cols.length;
+  let uni=true;for(const x of cols){const o=(y*w+x)*4;if(Math.abs(p[o]-r)>10||Math.abs(p[o+1]-g)>10||Math.abs(p[o+2]-b)>10){uni=false;break}}rows[y]=uni?[r,g,b]:null}
+ const out=[];let s=-1,c=null,gap=0,last=-1;
+ const end=()=>{if(s>=0&&last-s+1>=h*.15)out.push([s,last]);s=-1;c=null};
+ for(let y=0;y<h;y++){const r=rows[y];if(r&&c&&Math.abs(r[0]-c[0])<=8&&Math.abs(r[1]-c[1])<=8&&Math.abs(r[2]-c[2])<=8){last=y;gap=0}
+  else if(r&&!c){s=y;c=r;last=y;gap=0}
+  else if(c&&++gap<=4){}
+  else{end();if(r){s=y;c=r;last=y;gap=0}}}
+ end();return out}
+function findCutout(p,w,h){const q=blur3(p,w,h);const cands=[];
+ const full=cutRegion(q,w,0,0,w,h,0);if(full)cands.push(full);
+ const bands=edgeBands(q,w,h);
+ for(const [a0,b0] of bands){const a=a0+3,b=b0-3;if(a<=5&&b>=h-6)continue;const r=cutRegion(q,w,2,a,w-4,b-a+1,0);if(r)cands.push(r)}
+ cands.sort((a,b)=>b.score-a.score);return {cut:cands[0]||null,bands}}
+function applyCutout(p,w,h,c){const {mask,rx,ry,rw,rh}=c;
+ const inm=(x,y)=>x>=rx&&y>=ry&&x<rx+rw&&y<ry+rh&&mask[(y-ry)*rw+x-rx];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4;if(!inm(x,y)){p[o+3]=0;continue}
+  if(!inm(x-1,y)||!inm(x+1,y)||!inm(x,y-1)||!inm(x,y+1))p[o+3]=150}}
 function nearestColor(r,g,b){let best=COLORS[0][0],bd=1e9;for(const [n,h] of COLORS){const R=parseInt(h.slice(1,3),16),G=parseInt(h.slice(3,5),16),B=parseInt(h.slice(5,7),16);const d=(R-r)**2*.3+(G-g)**2*.59+(B-b)**2*.11;if(d<bd){bd=d;best=n}}return best}
 const mkCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 async function processImage(file,cut,max){
  const im=await loadImage(file);const W=im.naturalWidth,H=im.naturalHeight;
- const ak=Math.min(1,1400/Math.max(W,H));const w=Math.max(1,Math.round(W*ak)),h=Math.max(1,Math.round(H*ak));
+ const ak=Math.min(1,1000/Math.max(W,H));const w=Math.max(1,Math.round(W*ak)),h=Math.max(1,Math.round(H*ak));
  let c=mkCanvas(w,h);let x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);URL.revokeObjectURL(im.src);
  let cutOk=false;
  if(cut){
-  const band=findBand(x.getImageData(0,0,w,h).data,w,h);
-  const y0=band&&band.y1-band.y0>h*.25?band.y0:0,y1=band&&band.y1-band.y0>h*.25?band.y1:h-1;
-  const bh=y1-y0+1;const sub=x.getImageData(0,y0,w,bh);
-  const bg=band?band.bg:[sub.data[0],sub.data[1],sub.data[2]];
-  const ratio=removeBg(sub.data,w,bh,bg);
-  if(ratio>.04&&ratio<.96){
-   let x0=w,ya=bh,x1=0,yb=0;const p=sub.data;for(let y=0;y<bh;y++)for(let xx=0;xx<w;xx++)if(p[(y*w+xx)*4+3]>16){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<ya)ya=y;if(y>yb)yb=y}
-   if(x1>x0&&yb>ya){const mg=10;x0=Math.max(0,x0-mg);ya=Math.max(0,ya-mg);x1=Math.min(w-1,x1+mg);yb=Math.min(bh-1,yb+mg);
-    const c2=mkCanvas(x1-x0+1,yb-ya+1);c2.getContext('2d').putImageData(sub,-x0,-ya,x0,ya,c2.width,c2.height);c=c2;cutOk=true}
-  }
-  if(!cutOk&&(y0>0||y1<h-1)){const c2=mkCanvas(w,bh);c2.getContext('2d').drawImage(c,0,y0,w,bh,0,0,w,bh);c=c2}
+  const img=x.getImageData(0,0,w,h);const {cut:cc,bands}=findCutout(img.data,w,h);
+  if(cc){applyCutout(img.data,w,h,cc);let [x0,ya,x1,yb]=cc.bbox;const mg=10;x0=Math.max(0,x0-mg);ya=Math.max(0,ya-mg);x1=Math.min(w-1,x1+mg);yb=Math.min(h-1,yb+mg);
+   const c2=mkCanvas(x1-x0+1,yb-ya+1);c2.getContext('2d').putImageData(img,-x0,-ya,x0,ya,c2.width,c2.height);c=c2;cutOk=true}
+  else{const bb=bands.filter(([a,b])=>b-a>h*.25).sort((A,B)=>(B[1]-B[0])-(A[1]-A[0]))[0];if(bb){const bh=bb[1]-bb[0]+1;const c2=mkCanvas(w,bh);c2.getContext('2d').drawImage(c,0,bb[0],w,bh,0,0,w,bh);c=c2}}
  }
  const k=Math.min(1,max/Math.max(c.width,c.height));
  if(k<1){const c3=mkCanvas(Math.max(1,Math.round(c.width*k)),Math.max(1,Math.round(c.height*k)));const x3=c3.getContext('2d');x3.imageSmoothingQuality='high';x3.drawImage(c,0,0,c3.width,c3.height);c=c3}
@@ -1093,6 +1198,7 @@ function renderSettings(){
  $('#sheet').innerHTML=`<h2>設定</h2>
  <div class="setsec"><h3>アカウント</h3><p class="note" style="margin:0 0 8px">${esc(AUTH.user&&AUTH.user.email||"")} でログイン中</p><button class="btn" data-act="logout">ログアウト</button></div>
  <div class="setsec"><h3>バックアップ</h3><p class="note" style="margin:0 0 8px">服・記録・分類・設定を写真ごと1つのファイル（.json）に書き出します。Claude版で書き出したファイルも、ここから読み込めます。</p><div class="hbtn"><button class="btn mint" id="expBtn" data-act="export">書き出す</button><label class="btn lav" for="fileImport" id="impBtn">ファイルを読み込む</label></div></div>
+ <div class="setsec"><h3>PDFで書き出す</h3><p class="note" style="margin:0 0 8px">服の一覧を、写真・分類・色・シーズン・ブランド・価格・着用回数つきのPDFにします。</p><label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px"><input type="checkbox" id="pdfLooks" ${pdfOpt.looks?'checked':''} style="width:20px;height:20px;accent-color:#3b4163"> 着画も入れる（その服を着た日の写真・新しい順に6日まで）</label><div class="hbtn"><button class="btn pink" id="pdfBtn" data-act="pdf">PDFを作る</button></div><div id="pdfOut">${pdfOutHtml()}</div></div>
  ${taxHtml()}
  <div class="setsec"><h3>着画の保存</h3>
  <div class="two"><label class="fld"><span>サイズ</span><select class="inp" id="stMax">${PHOTO_SIZES.map(([v,n])=>`<option value="${v}" ${v===D.photoMax?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -1159,6 +1265,99 @@ async function exportAll(){if(exporting)return;exporting=true;const setP=t=>{con
   toast(`書き出しました（服${items.length}着・記録${days.length}日）`);
  }catch(e){toast('書き出せませんでした')}
  finally{exporting=false;setP('書き出す')}}
+/* ---------- PDF export ---------- */
+let pdfBusy=false,pdfRes=null;const pdfOpt={looks:true};
+const PW=1240,PH=1754,PM=70;
+const loadImg=src=>new Promise(r=>{if(!src)return r(null);const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+const illImg=it=>loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ill(defIll(it),it&&it.color,3).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" ').replace(/currentColor/g,'#3b4163')));
+const okSrc=u=>/^(data:image\/|blob:)/.test(u||'')?u:'';
+const fmtK=k=>{const [y,m,d]=String(k).split('-');return `${y}/${+m}/${+d}`};
+function buildPdf(pages){
+ const enc=new TextEncoder();const parts=[];let len=0;const offs=[];
+ const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+ const obj=(id,body)=>{offs[id]=len;push(`${id} 0 obj\n`);body();push('\nendobj\n')};
+ push('%PDF-1.4\n%âãÏÓ\n');
+ const n=pages.length,W=595.28,H=841.89;
+ obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+ obj(2,()=>push(`<< /Type /Pages /Kids [${pages.map((_,i)=>`${3+3*i} 0 R`).join(' ')}] /Count ${n} >>`));
+ pages.forEach((p,i)=>{const pid=3+3*i,cid=pid+1,iid=pid+2;const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  obj(pid,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${iid} 0 R >> >> /Contents ${cid} 0 R >>`));
+  obj(cid,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+  obj(iid,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);push(p.jpg);push('\nendstream')})});
+ const xref=len,cnt=3+3*n;push(`xref\n0 ${cnt}\n0000000000 65535 f \n`);
+ for(let id=1;id<cnt;id++)push(String(offs[id]).padStart(10,'0')+' 00000 n \n');
+ push(`trailer\n<< /Size ${cnt} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'})}
+async function renderPdfPages(withLooks,onP){
+ try{await document.fonts.ready}catch(e){}
+ const F='"Lato","Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif',INK='#3b4163',SUB='#8b8fa9';
+ const all=list(),st=stats(),looks=new Map();
+ if(withLooks)for(const k of [...S.days.keys()].sort().reverse()){const r=S.days.get(k);const p=photosOf(r)[0];if(!p||!okSrc(safeSrc(p.url)))continue;for(const id of new Set(r.items||[])){const a=looks.get(id)||[];a.push({k,p});looks.set(id,a)}}
+ const groups=[],seen=new Set();
+ for(const c of CATS){const its=all.filter(x=>x.cat===c.k);its.forEach(x=>seen.add(x.id));if(its.length)groups.push({c,its})}
+ const rest=all.filter(x=>!seen.has(x.id));if(rest.length)groups.push({c:{k:'other',n:'その他'},its:rest});
+ groups.forEach(g=>g.its.sort((a,b)=>(a.name||'').localeCompare(b.name||'','ja')));
+ const col=k=>CATCOL[k]||['#e3dcf5','#f8f6fd','#efebfa'];
+ const pages=[];let cv=null,ctx,y=0,pno=0;const t=new Date(),ds=`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`;
+ const rr=(x,yy,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,yy);ctx.arcTo(x+w,yy,x+w,yy+h,r);ctx.arcTo(x+w,yy+h,x,yy+h,r);ctx.arcTo(x,yy+h,x,yy,r);ctx.arcTo(x,yy,x+w,yy,r);ctx.closePath()};
+ const font=(s,b)=>{ctx.font=`${b?'700 ':''}${s}px ${F}`};
+ const wrap=(txt,w,max)=>{const out=[];let line='';for(const ch of String(txt)){if(ch==='\n'){out.push(line);line='';continue}if(line&&ctx.measureText(line+ch).width>w){out.push(line);line=ch}else line+=ch}if(line)out.push(line);if(out.length>max){out.length=max;let l=out[max-1];while(l&&ctx.measureText(l+'…').width>w)l=l.slice(0,-1);out[max-1]=l+'…'}return out};
+ const fit=(im,x,yy,w,h)=>{const s=Math.min(w/im.width,h/im.height);const dw=im.width*s,dh=im.height*s;ctx.drawImage(im,x+(w-dw)/2,yy+(h-dh)/2,dw,dh)};
+ const box=(im,x,yy,w,h,r,bg,pad)=>{ctx.save();rr(x,yy,w,h,r);ctx.fillStyle=bg;ctx.fill();ctx.clip();if(im)fit(im,x+pad,yy+pad,w-2*pad,h-2*pad);ctx.restore();rr(x,yy,w,h,r);ctx.lineWidth=2;ctx.strokeStyle=INK;ctx.stroke()};
+ const flush=async()=>{if(!cv)return;font(20);ctx.fillStyle=SUB;ctx.textAlign='center';ctx.fillText(`Closet · ${ds} · ${pno}`,PW/2,PH-46);ctx.textAlign='left';
+  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.86));pages.push({w:PW,h:PH,jpg:new Uint8Array(await b.arrayBuffer())})};
+ const newPage=async()=>{await flush();cv=cv||document.createElement('canvas');cv.width=PW;cv.height=PH;ctx=cv.getContext('2d');ctx.fillStyle='#fffafc';ctx.fillRect(0,0,PW,PH);ctx.textBaseline='top';pno++;y=PM};
+ const bottom=PH-PM-20;
+ await newPage();
+ font(64,1);ctx.fillStyle=INK;ctx.fillText('Closet',PM,y);font(26);ctx.fillStyle=SUB;ctx.fillText(`アイテム一覧　${ds}　全${all.length}着`,PM,y+84);y+=136;
+ {let x=PM;font(22,1);for(const g of groups){const s=`${g.c.n}  ${g.its.length}`;const w=ctx.measureText(s).width+36;if(x+w>PW-PM){x=PM;y+=54}rr(x,y,w,42,21);ctx.fillStyle=col(g.c.k)[0];ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=INK;ctx.stroke();ctx.fillStyle=INK;ctx.fillText(s,x+18,y+10);x+=w+12}y+=78}
+ const PAD=24,IMG=220,CW=PW-2*PM,LW=160,LH=213,LG=(CW-2*PAD-6*LW)/5;let done=0;
+ for(const g of groups){const [main,tint]=col(g.c.k);let head=true;
+  for(const it of g.its){onP&&onP(`PDFを作成中… ${++done}/${all.length}`);
+   const srcs=imgsOf(it).map(p=>okSrc(safeSrc(p.url))).filter(Boolean);
+   const tx=PM+PAD+IMG+30,tw=PM+CW-PAD-tx;
+   font(34,1);const nameL=wrap(it.name||'（名前なし）',tw,2);
+   const s=st.get(it.id),vs=it.group?all.filter(x=>x.group===it.group&&x.id!==it.id):[];
+   const rows=[['分類',[g.c.n,it.sub,it.sub2,it.sub3].filter(Boolean).join(' › ')],['色',it.color||'',1],['シーズン',allYear(it)?'通年':SEASONS.filter(x=>(it.seasons||[]).includes(x)).join('・')]];
+   if(it.brand)rows.push(['ブランド',it.brand]);
+   if(it.price!==''&&it.price!=null&&!isNaN(+it.price))rows.push(['価格','¥'+(+it.price).toLocaleString('ja-JP')]);
+   rows.push(['着用',s?`${s.n}回（最後 ${fmtK(s.last)}）`:'まだ記録なし']);
+   if(vs.length)rows.push(['色違い',vs.map(v=>v.color||v.name).join('・')]);
+   font(24);const memoL=it.memo?wrap(it.memo,tw,3):[];
+   const rightH=nameL.length*46+12+rows.length*38+(memoL.length?10+memoL.length*34:0);
+   const leftH=IMG+(srcs.length>1?84:0);
+   const lk=looks.get(it.id)||[],shown=lk.slice(0,6);
+   const looksH=shown.length?24+34+LH+36:0;
+   const h=PAD*2+Math.max(leftH,rightH)+looksH;
+   const need=h+(head?76:0)+16;
+   if(y+need>bottom)await newPage();
+   if(head){font(28,1);const s2=`${g.c.n}`;const w=ctx.measureText(s2).width+44;rr(PM,y,w,54,27);ctx.fillStyle=main;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=INK;ctx.stroke();ctx.fillStyle=INK;ctx.fillText(s2,PM+22,y+12);font(24);ctx.fillStyle=SUB;ctx.fillText(`${g.its.length}着`,PM+w+16,y+15);y+=76;head=false}
+   rr(PM,y,CW,h,28);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=INK;ctx.stroke();
+   const im=srcs.length?await loadImg(srcs[0]):await illImg(it);
+   box(im,PM+PAD,y+PAD,IMG,IMG,22,tint,srcs.length?10:30);
+   if(srcs.length>1){const sm=(IMG-2*10)/3;for(let i=1;i<Math.min(srcs.length,4);i++){box(await loadImg(srcs[i]),PM+PAD+(i-1)*(sm+10),y+PAD+IMG+12,sm,sm,14,tint,4)}}
+   let ty=y+PAD;ctx.fillStyle=INK;font(34,1);for(const l of nameL){ctx.fillText(l,tx,ty);ty+=46}ty+=12;
+   for(const [lab,val,sw] of rows){font(22,1);ctx.fillStyle=SUB;ctx.fillText(lab,tx,ty+2);let vx=tx+120;
+    if(sw){const c=/^#[0-9a-f]{6}$/i.test(val)?val:(HEX[val]||'#dcc6a6');ctx.beginPath();ctx.arc(vx+12,ty+15,12,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=INK;ctx.stroke();vx+=34}
+    font(24);ctx.fillStyle=INK;ctx.fillText(wrap(val,tx+tw-vx,1)[0]||'',vx,ty);ty+=38}
+   if(memoL.length){ty+=10;font(24);ctx.fillStyle=INK;for(const l of memoL){ctx.fillText(l,tx,ty);ty+=34}}
+   if(shown.length){let ly=y+PAD+Math.max(leftH,rightH)+24;font(22,1);ctx.fillStyle=SUB;ctx.fillText(`着画　${lk.length}日`+(lk.length>shown.length?`（新しい${shown.length}日を表示）`:''),PM+PAD,ly);ly+=34;
+    for(let i=0;i<shown.length;i++){const {k,p}=shown[i];const x=PM+PAD+i*(LW+LG);box(await loadImg(okSrc(safeSrc(p.url))),x,ly,LW,LH,18,(p.bg&&BGC[p.bg])||tint,0);font(20);ctx.fillStyle=INK;ctx.textAlign='center';ctx.fillText(fmtK(k),x+LW/2,ly+LH+8);ctx.textAlign='left'}}
+   y+=h+16}}
+ if(!all.length){font(28);ctx.fillStyle=SUB;ctx.fillText('まだ服が登録されていません',PM,y)}
+ await flush();return pages}
+async function makePdf(){if(pdfBusy)return;pdfBusy=true;const cb=$('#pdfLooks');if(cb)pdfOpt.looks=cb.checked;
+ const setP=t=>{const b=$('#pdfBtn');if(b)b.textContent=t};
+ try{if(pdfRes)URL.revokeObjectURL(pdfRes.url);pdfRes=null;
+  const pages=await renderPdfPages(pdfOpt.looks,setP);setP('PDFにまとめています…');
+  const blob=buildPdf(pages);const name=`closet-items-${ymd(new Date())}.pdf`;
+  pdfRes={url:URL.createObjectURL(blob),name,blob,pages:pages.length,size:blob.size};
+  const o=$('#pdfOut');if(o)o.innerHTML=pdfOutHtml();toast(`PDFができました（${pages.length}ページ）`);
+ }catch(e){console.error(e);toast('PDFを作れませんでした')}
+ finally{pdfBusy=false;setP('PDFを作る')}}
+const canSharePdf=()=>{try{return !!(pdfRes&&navigator.canShare&&navigator.canShare({files:[new File([pdfRes.blob],pdfRes.name,{type:'application/pdf'})]}))}catch(e){return false}};
+const pdfOutHtml=()=>pdfRes?`<p class="note" style="margin:10px 0 8px">${pdfRes.pages}ページ・${(pdfRes.size/1048576).toFixed(1)}MB</p><div class="hbtn"><a class="btn mint" style="text-decoration:none;color:var(--ink)" href="${pdfRes.url}" download="${pdfRes.name}">PDFを保存</a>${canSharePdf()?'<button class="btn lav" data-act="pdf-share">共有・ファイルに保存</button>':''}</div>`:'';
+async function sharePdf(){if(!pdfRes)return;try{await navigator.share({files:[new File([pdfRes.blob],pdfRes.name,{type:'application/pdf'})],title:'Closet'})}catch(e){if(e&&e.name!=='AbortError')toast('共有できませんでした')}}
 let importing=false;
 async function importAll(file){if(importing||!itemsCol)return;importing=true;const setP=t=>{const b=$('#impBtn');if(b)b.textContent=t};
  try{const j=JSON.parse(await file.text());if(!j||j.app!=='closet'||!Array.isArray(j.items)){toast('Closetのバックアップファイルではありません');return}
@@ -1220,9 +1419,12 @@ async function saveBulk(){
 }
 
 /* ---------- modal / toast ---------- */
-function openModal(){$('#modal').classList.add('open')}
+let lockY=null;
+function lockScroll(){if(lockY!==null)return;lockY=window.scrollY||0;const b=document.body.style;b.position='fixed';b.top=(-lockY)+'px';b.left='0';b.right='0';b.width='100%'}
+function unlockScroll(){if(lockY===null)return;const y=lockY;lockY=null;const b=document.body.style;b.position='';b.top='';b.left='';b.right='';b.width='';window.scrollTo(0,y)}
+function openModal(){$('#modal').classList.add('open');lockScroll()}
 const busyModal=()=>(S.bulk&&S.bulk.busy)||(S.dayDraft&&S.dayDraft.busy);
-function closeModal(){$('#modal').classList.remove('open');
+function closeModal(){$('#modal').classList.remove('open');unlockScroll();S.det=null;
  if(S.draft)S.draft.imgs.forEach(p=>p.preview&&URL.revokeObjectURL(p.preview));
  if(S.dayDraft)S.dayDraft.photos.forEach(p=>p.preview&&URL.revokeObjectURL(p.preview));
  if(S.bulk)S.bulk.rows.forEach(r=>URL.revokeObjectURL(r.preview));
@@ -1252,7 +1454,7 @@ document.addEventListener('click',e=>{
  else if(a==='addmenu'){S.addMenu=!S.addMenu;$('#addMenu').classList.toggle('open',S.addMenu);return}
  else if(a==='new-item')openItem(null);
  else if(a==='sort'){S.sort=S.sort==='name'?'new':'name';render()}
- else if(a==='card'){const id=b.dataset.id;if(S.selMode){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);render()}else openItem(id)}
+ else if(a==='card'){const id=b.dataset.id;if(S.selMode){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);render()}else openDetail(id)}
  else if(a==='edit-item')openItem(b.dataset.id);
  else if(a==='sel-on'){S.selMode=true;S.sel.clear();render()}
  else if(a==='sel-off'){S.selMode=false;S.sel.clear();render()}
@@ -1262,6 +1464,8 @@ document.addEventListener('click',e=>{
  else if(a==='settings')openSettings();
  else if(a==='set-save')saveSettingsSheet();
  else if(a==='export')exportAll();
+ else if(a==='pdf')makePdf();
+ else if(a==='pdf-share')sharePdf();
  else if(a==='logout'){closeModal();signOut(AUTH.auth)}
  else if(a.startsWith('tx-'))txAction(a,b);
  else if(a==='set-reset'){S.setDraft.seasons=JSON.parse(JSON.stringify(DEF_SEASONS));renderSettings()}
@@ -1270,7 +1474,12 @@ document.addEventListener('click',e=>{
  else if(a==='b-all'){if(S.bulk.busy)return;const v2=$('#bAll').value;S.bulk.rows.forEach(r=>r.cat=v2);renderBulk()}
  else if(a==='b-save')saveBulk();
  else if(a==='sample')addSamples();
- else if(a==='close'){if(!busyModal())closeModal()}
+ else if(a==='close'){if(busyModal())return;const back=S.draft&&S.draft.fromDet;closeModal();if(back&&S.items.has(back.ids[back.i])){S.det={...back,img:0};renderDetail();openModal()}}
+ else if(a==='det-go')detGo(+b.dataset.v);
+ else if(a==='det-img'){S.det.img=+b.dataset.i;renderDetail()}
+ else if(a==='det-open'){const D=S.det;const id=b.dataset.id;let j=D.ids.indexOf(id);if(j<0){D.ids.splice(D.i+1,0,id);j=D.i+1}D.i=j;D.img=0;renderDetail(1)}
+ else if(a==='det-look'){const k=b.dataset.k;closeModal();openLook(k)}
+ else if(a==='det-edit'){const D=S.det;const id=D.ids[D.i];const back={ids:D.ids,i:D.i};S.det=null;openItem(id);if(S.draft)S.draft.fromDet=back}
  else if(a==='d-cat'){readDraftInputs();if(S.draft.cat!==v){S.draft.cat=v;S.draft.sub=''}renderItemSheet()}
  else if(a==='d-sub3'){readDraftInputs();S.draft.sub3=S.draft.sub3===v?'':v;renderItemSheet()}
  else if(a==='d-sub2'){readDraftInputs();S.draft.sub2=S.draft.sub2===v?'':v;S.draft.sub3='';renderItemSheet()}
@@ -1328,6 +1537,7 @@ async function wear(ix){
   const d=parse(k);S.month=new Date(d.getFullYear(),d.getMonth(),1);}catch(e){toast('記録できませんでした')}
 }
 document.addEventListener('input',e=>{
+ if(e.target&&e.target.id==='colRange'){const n=Math.min(5,Math.max(1,+e.target.value||2));try{localStorage.setItem('closet.cols',String(n))}catch(er){}const g=document.querySelector('.grid');if(g){g.classList.remove('gc1','gc2','gc3','gc4','gc5');g.classList.add('gc'+n)}const l=$('#colLbl');if(l)l.textContent=n+'列';return}
  if(e.target.id==='cz'&&S.crop){const C=S.crop;C.zoom=+e.target.value;C.sc=C.cover*C.zoom;C.ox=C.FW/2-C.cxn*C.W*C.sc;C.oy=C.FH/2-C.cyn*C.H*C.sc;clampCrop();placeImg();return}
  if(e.target.id==='q'){S.q=e.target.value;if(S.view!=='closet'){S.view='closet';history.replaceState(null,'','#closet')}render();const q=$('#q');q.focus()}
 });
@@ -1351,7 +1561,10 @@ document.addEventListener('change',e=>{
  else if(t.id==='fileItem'&&t.files.length){const fs=[...t.files];t.value='';if(!S.draft)openItem(null);readDraftInputs();addItemFiles(fs)}
  else if(t.id==='filePhoto'&&t.files.length&&S.dayDraft){const fs=[...t.files];t.value='';addDayFiles(fs)}
 });
-document.addEventListener('keydown',e=>{if(S.look&&!$('#viewer').classList.contains('open')&&!$('#modal').classList.contains('open')){if(e.key==='ArrowLeft'){lookGo(-1);return}if(e.key==='ArrowRight'){lookGo(1);return}if(e.key==='Escape'){closeLook();return}}if(e.key!=='Escape')return;if(S.crop){closeCrop();return}if($('#viewer').classList.contains('open')){closeViewer();return}if($('#modal').classList.contains('open')&&!busyModal())closeModal()});
+let dTouch=null;
+$('#sheet').addEventListener('touchstart',e=>{if(!S.det||e.touches.length!==1||e.target.closest('.dstrip,.ddots')){dTouch=null;return}const t=e.touches[0];dTouch={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
+$('#sheet').addEventListener('touchend',e=>{if(!dTouch||!S.det)return;const t=e.changedTouches[0];const dx=t.clientX-dTouch.x,dy=t.clientY-dTouch.y;dTouch=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)detGo(dx<0?1:-1)},{passive:true});
+document.addEventListener('keydown',e=>{if(S.det&&$('#modal').classList.contains('open')&&!/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'')){if(e.key==='ArrowLeft'){detGo(-1);return}if(e.key==='ArrowRight'){detGo(1);return}}if(S.look&&!$('#viewer').classList.contains('open')&&!$('#modal').classList.contains('open')){if(e.key==='ArrowLeft'){lookGo(-1);return}if(e.key==='ArrowRight'){lookGo(1);return}if(e.key==='Escape'){closeLook();return}}if(e.key!=='Escape')return;if(S.crop){closeCrop();return}if($('#viewer').classList.contains('open')){closeViewer();return}if($('#modal').classList.contains('open')&&!busyModal())closeModal()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h)&&h!==S.view){go(h)}});
 {const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))S.view=h}
 render();
