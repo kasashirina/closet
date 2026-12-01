@@ -999,15 +999,15 @@ function cutRegion(q,W,rx,ry,rw,rh,depth){
  const tryj=(ki,j)=>{if(isbg[j]||(edge&&edge[j]))return;const kj=at(j);const d=dist(kj);if(d<=tol||(d<=tol2&&step(ki,kj)<=2)){isbg[j]=1;Q[qt++]=j}};
  while(qh<qt){const i=Q[qh++],x=i%rw,ki=at(i);if(x>0)tryj(ki,i-1);if(x<rw-1)tryj(ki,i+1);if(i>=rw)tryj(ki,i-rw);if(i+rw<N)tryj(ki,i+rw)}
  if(edge){/* soft grey drop shadows: smooth, neutral, a little darker than the background */
-  const bL=(bg[0]+bg[1]+bg[2])/3,bC=Math.max(...bg)-Math.min(...bg),maxD=Math.round(Math.max(rw,rh)*.08);let h0=0,h1=0;
+  const bL=(bg[0]+bg[1]+bg[2])/3,bC=Math.max(...bg)-Math.min(...bg),maxD=Math.round(Math.max(rw,rh)*.1);let h0=0,h1=0;
   /* white / pale grey clothes: shading inside looks like shadow, so leave those alone */
   const Ls=[],Cs=[];for(let i=0;i<N;i+=5){if(isbg[i])continue;const k=at(i);Ls.push((q[k]+q[k+1]+q[k+2])/3);Cs.push(Math.max(q[k],q[k+1],q[k+2])-Math.min(q[k],q[k+1],q[k+2]))}
   Ls.sort((a,b)=>a-b);Cs.sort((a,b)=>a-b);const mL=Ls[Ls.length>>1]||0,mC=Cs[Cs.length>>1]||0;
-  const pale=mL>bL-35&&mC<14;{
+  const pale=mL>bL-35&&mC<14,vivid=mC>=14||mL<90;{
   const dep=new Uint16Array(N);const shd=new Uint8Array(N);for(let i=0;i<N;i++)if(isbg[i])Q[h1++]=i;
   const L=k=>(q[k]+q[k+1]+q[k+2])/3;
   const sh=(i,ki,j)=>{if(isbg[j]||shd[j])return;const k=at(j);const r=q[k],g=q[k+1],b=q[k+2];const C=Math.max(r,g,b)-Math.min(r,g,b);const d0=shd[i]?dep[i]:0;
-   if(d0<(pale?maxD*.6:maxD)&&C<=bC+5&&L(k)<=(pale?Math.min(bL-4,mL-8):bL+1)&&L(k)<=L(ki)+1&&dist(k)<=48&&step(ki,k)<=(pale?3:4)){shd[j]=1;dep[j]=d0+1;Q[h1++]=j}};
+   if(d0<(pale?maxD*.6:maxD)&&C<=bC+(vivid?11:5)&&L(k)<=(pale?Math.min(bL-4,mL-8):bL+1)&&L(k)<=L(ki)+(vivid?2:1)&&dist(k)<=(vivid?125:48)&&step(ki,k)<=(pale?3:vivid?8:4)){shd[j]=1;dep[j]=d0+1;Q[h1++]=j}};
   while(h0<h1){const i=Q[h0++],x=i%rw,ki=at(i);if(x>0)sh(i,ki,i-1);if(x<rw-1)sh(i,ki,i+1);if(i>=rw)sh(i,ki,i-rw);if(i+rw<N)sh(i,ki,i+rw)}
   for(let i=0;i<N;i++)if(shd[i])isbg[i]=1}}
  if(edge){for(let it=0;it<6;it++){const add=[];for(let i=0;i<N;i++){if(isbg[i])continue;const x=i%rw;if(((x>0&&isbg[i-1])||(x<rw-1&&isbg[i+1])||(i>=rw&&isbg[i-rw])||(i+rw<N&&isbg[i+rw]))&&dist(at(i))<=tol*3)add.push(i)}if(!add.length)break;for(const i of add)isbg[i]=1}}
@@ -1217,7 +1217,7 @@ function mdSel(id,v){const [m,d]=v.split('-').map(Number);return `<select class=
 function renderSettings(){
  const D=S.setDraft;
  $('#sheet').innerHTML=`<h2>設定</h2>
- <div class="setsec"><h3>アカウント</h3><p class="note" style="margin:0 0 8px">${esc(AUTH.user&&AUTH.user.email||"")} でログイン中</p><p class="note" style="margin:0 0 8px">アプリのバージョン：12/1-d</p><button class="btn" data-act="logout">ログアウト</button></div>
+ <div class="setsec"><h3>アカウント</h3><p class="note" style="margin:0 0 8px">${esc(AUTH.user&&AUTH.user.email||"")} でログイン中</p><p class="note" style="margin:0 0 8px">アプリのバージョン：12/1-e</p><button class="btn" data-act="logout">ログアウト</button></div>
  <div class="setsec"><h3>バックアップ</h3><p class="note" style="margin:0 0 8px">服・記録・分類・設定を写真ごと1つのファイル（.json）に書き出します。Claude版で書き出したファイルも、ここから読み込めます。</p><div class="hbtn"><button class="btn mint" id="expBtn" data-act="export">書き出す</button><label class="btn lav" for="fileImport" id="impBtn">ファイルを読み込む</label></div></div>
  <div class="setsec"><h3>PDFで書き出す</h3><p class="note" style="margin:0 0 8px">服の一覧を、写真・分類・色・シーズン・ブランド・価格・着用回数つきのPDFにします。</p><label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px"><input type="checkbox" id="pdfLooks" ${pdfOpt.looks?'checked':''} style="width:20px;height:20px;accent-color:#3b4163"> 着画も入れる（その服を着た日の写真・新しい順に6日まで）</label><div class="hbtn"><button class="btn pink" id="pdfBtn" data-act="pdf">PDFを作る</button></div><div id="pdfOut">${pdfOutHtml()}</div></div>
  ${taxHtml()}
