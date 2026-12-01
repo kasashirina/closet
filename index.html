@@ -563,7 +563,7 @@ const store={
  async upload(blob){
   if(assets){try{const r=await assets.upload(blob);refreshUsage();return {url:r.url||('/_blob/'+r.id),id:r.id}}catch(e){if(e&&e.code==='quota_or_state')toast('アプリの画像容量がいっぱいです。小さい画像で保存します')}}
   if(!itemsCol)return {url:URL.createObjectURL(blob),id:null};
-  const small=await shrinkBlob(blob,400);return {url:await toDataURL(small),id:null};
+  const small=await shrinkBlob(blob,640);return {url:await toDataURL(small),id:null};
  },
  async dropAsset(id){if(id&&baseDoc&&/^b[a-z0-9]+$/.test(id)){try{await baseDoc.collection('blobs').doc(id).delete()}catch(e){}}},
  async putBlob(blob){const ref=baseDoc.collection('blobs').doc();const id='b'+ref.id.toLowerCase().replace(/[^a-z0-9]/g,'');await baseDoc.collection('blobs').doc(id).set({data:await toDataURL(blob),at:Date.now()});return id},
@@ -1007,7 +1007,7 @@ function cutRegion(q,W,rx,ry,rw,rh,depth){
   const dep=new Uint16Array(N);const shd=new Uint8Array(N);for(let i=0;i<N;i++)if(isbg[i])Q[h1++]=i;
   const L=k=>(q[k]+q[k+1]+q[k+2])/3;
   const sh=(i,ki,j)=>{if(isbg[j]||shd[j])return;const k=at(j);const r=q[k],g=q[k+1],b=q[k+2];const C=Math.max(r,g,b)-Math.min(r,g,b);const d0=shd[i]?dep[i]:0;
-   if(d0<(pale?maxD*.6:maxD)&&C<=bC+(vivid?11:5)&&L(k)<=(pale?Math.min(bL-4,mL-8):bL+1)&&L(k)<=L(ki)+(vivid?2:1)&&dist(k)<=(vivid?125:48)&&step(ki,k)<=(pale?3:vivid?8:4)){shd[j]=1;dep[j]=d0+1;Q[h1++]=j}};
+   if(d0<(pale?maxD*.6:maxD)&&C<=bC+(vivid?16:5)&&L(k)<=(pale?Math.min(bL-4,mL-8):bL+1)&&L(k)<=L(ki)+(vivid?2:1)&&dist(k)<=(vivid?125:48)&&step(ki,k)<=(pale?3:vivid?14:4)){shd[j]=1;dep[j]=d0+1;Q[h1++]=j}};
   while(h0<h1){const i=Q[h0++],x=i%rw,ki=at(i);if(x>0)sh(i,ki,i-1);if(x<rw-1)sh(i,ki,i+1);if(i>=rw)sh(i,ki,i-rw);if(i+rw<N)sh(i,ki,i+rw)}
   for(let i=0;i<N;i++)if(shd[i])isbg[i]=1}}
  if(edge){for(let it=0;it<6;it++){const add=[];for(let i=0;i<N;i++){if(isbg[i])continue;const x=i%rw;if(((x>0&&isbg[i-1])||(x<rw-1&&isbg[i+1])||(i>=rw&&isbg[i-rw])||(i+rw<N&&isbg[i+rw]))&&dist(at(i))<=tol*3)add.push(i)}if(!add.length)break;for(const i of add)isbg[i]=1}}
@@ -1062,12 +1062,23 @@ const mkCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.heig
 async function processImage(file,cut,max){
  const im=await loadImage(file);const W=im.naturalWidth,H=im.naturalHeight;
  const ak=Math.min(1,1000/Math.max(W,H));const w=Math.max(1,Math.round(W*ak)),h=Math.max(1,Math.round(H*ak));
- let c=mkCanvas(w,h);let x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);URL.revokeObjectURL(im.src);
+ let c=mkCanvas(w,h);let x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
  let cutOk=false;
  if(cut){
   const img=x.getImageData(0,0,w,h);const {cut:cc,bands}=findCutout(img.data,w,h);
-  if(cc){applyCutout(img.data,w,h,cc);let [x0,ya,x1,yb]=cc.bbox;const mg=10;x0=Math.max(0,x0-mg);ya=Math.max(0,ya-mg);x1=Math.min(w-1,x1+mg);yb=Math.min(h-1,yb+mg);
-   const c2=mkCanvas(x1-x0+1,yb-ya+1);c2.getContext('2d').putImageData(img,-x0,-ya,x0,ya,c2.width,c2.height);c=c2;cutOk=true}
+  if(cc){let [x0,ya,x1,yb]=cc.bbox;const mg=8;x0=Math.max(0,x0-mg);ya=Math.max(0,ya-mg);x1=Math.min(w-1,x1+mg);yb=Math.min(h-1,yb+mg);
+   /* the mask is found on a small copy; the picture itself is cut from the original at full sharpness, with a smoothed edge */
+   const mw=x1-x0+1,mh=yb-ya+1,{mask,rx,ry,rw,rh}=cc;const mv=new Float32Array(mw*mh);
+   for(let y=0;y<mh;y++)for(let xx=0;xx<mw;xx++){const gx=xx+x0-rx,gy=y+ya-ry;mv[y*mw+xx]=gx>=0&&gy>=0&&gx<rw&&gy<rh&&mask[gy*rw+gx]?1:0}
+   const mc=mkCanvas(mw,mh),mctx=mc.getContext('2d'),mid=mctx.createImageData(mw,mh);
+   for(let y=0;y<mh;y++)for(let xx=0;xx<mw;xx++){let sum=0,n=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=mh)continue;for(let dx=-1;dx<=1;dx++){const x2=xx+dx;if(x2<0||x2>=mw)continue;sum+=mv[yy*mw+x2];n++}}const o=(y*mw+xx)*4;mid.data[o]=mid.data[o+1]=mid.data[o+2]=255;mid.data[o+3]=Math.round(sum/n*255)}
+   mctx.putImageData(mid,0,0);
+   const ow=mw/ak,oh=mh/ak,k2=Math.min(1,max/Math.max(ow,oh)),fw=Math.max(1,Math.round(ow*k2)),fh=Math.max(1,Math.round(oh*k2));
+   const out=mkCanvas(fw,fh),ox=out.getContext('2d',{willReadFrequently:true});ox.imageSmoothingQuality='high';ox.drawImage(im,x0/ak,ya/ak,ow,oh,0,0,fw,fh);
+   const ac=mkCanvas(fw,fh),ax=ac.getContext('2d',{willReadFrequently:true});ax.imageSmoothingEnabled=true;ax.imageSmoothingQuality='high';ax.drawImage(mc,0,0,fw,fh);
+   const A=ax.getImageData(0,0,fw,fh).data,P=ox.getImageData(0,0,fw,fh);const pd=P.data;
+   for(let i=3;i<pd.length;i+=4){const a=(A[i]-120)*255/100;pd[i]=a<=0?0:a>=255?255:a}
+   ox.putImageData(P,0,0);c=out;cutOk=true}
   else{const bb=bands.filter(([a,b])=>b-a>h*.25).sort((A,B)=>(B[1]-B[0])-(A[1]-A[0]))[0];if(bb){const bh=bb[1]-bb[0]+1;const c2=mkCanvas(w,bh);c2.getContext('2d').drawImage(c,0,bb[0],w,bh,0,0,w,bh);c=c2}}
  }
  const k=Math.min(1,max/Math.max(c.width,c.height));
@@ -1076,6 +1087,7 @@ async function processImage(file,cut,max){
  const cx0=cutOk?0:Math.floor(cw*.3),cx1=cutOk?cw:Math.ceil(cw*.7),cy0=cutOk?0:Math.floor(ch*.3),cy1=cutOk?ch:Math.ceil(ch*.7);
  for(let y=cy0;y<cy1;y+=3)for(let xx=cx0;xx<cx1;xx+=3){const o=(y*cw+xx)*4;if(d[o+3]>200){r+=d[o];g+=d[o+1];b+=d[o+2];n++}}
  const color=n?nearestColor(r/n,g/n,b/n):null;
+ URL.revokeObjectURL(im.src);
  const blob=await new Promise(res=>c.toBlob(res,cutOk?'image/png':'image/jpeg',.86));
  return {blob,color,cutOk};
 }
@@ -1217,7 +1229,7 @@ function mdSel(id,v){const [m,d]=v.split('-').map(Number);return `<select class=
 function renderSettings(){
  const D=S.setDraft;
  $('#sheet').innerHTML=`<h2>設定</h2>
- <div class="setsec"><h3>アカウント</h3><p class="note" style="margin:0 0 8px">${esc(AUTH.user&&AUTH.user.email||"")} でログイン中</p><p class="note" style="margin:0 0 8px">アプリのバージョン：12/1-e</p><button class="btn" data-act="logout">ログアウト</button></div>
+ <div class="setsec"><h3>アカウント</h3><p class="note" style="margin:0 0 8px">${esc(AUTH.user&&AUTH.user.email||"")} でログイン中</p><p class="note" style="margin:0 0 8px">アプリのバージョン：12/1-f</p><button class="btn" data-act="logout">ログアウト</button></div>
  <div class="setsec"><h3>バックアップ</h3><p class="note" style="margin:0 0 8px">服・記録・分類・設定を写真ごと1つのファイル（.json）に書き出します。Claude版で書き出したファイルも、ここから読み込めます。</p><div class="hbtn"><button class="btn mint" id="expBtn" data-act="export">書き出す</button><label class="btn lav" for="fileImport" id="impBtn">ファイルを読み込む</label></div></div>
  <div class="setsec"><h3>PDFで書き出す</h3><p class="note" style="margin:0 0 8px">服の一覧を、写真・分類・色・シーズン・ブランド・価格・着用回数つきのPDFにします。</p><label style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px"><input type="checkbox" id="pdfLooks" ${pdfOpt.looks?'checked':''} style="width:20px;height:20px;accent-color:#3b4163"> 着画も入れる（その服を着た日の写真・新しい順に6日まで）</label><div class="hbtn"><button class="btn pink" id="pdfBtn" data-act="pdf">PDFを作る</button></div><div id="pdfOut">${pdfOutHtml()}</div></div>
  ${taxHtml()}
