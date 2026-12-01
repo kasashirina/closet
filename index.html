@@ -989,10 +989,16 @@ function cutRegion(q,W,rx,ry,rw,rh,depth){
  if(p90>40)return null;
  const tol=Math.min(40,Math.max(5,p90+4)),tol2=p90>=6?Math.min(60,Math.round(tol*2.2)):tol;
  const isbg=new Uint8Array(N),Q=new Int32Array(N);let qh=0,qt=0;
- for(const i of bidx)if(!isbg[i]&&dist(at(i))<=tol){isbg[i]=1;Q[qt++]=i}
+ /* on a clean flat background, outlines stop the fill, so white clothes on white are not eaten from inside */
+ let edge=null;if(p90<=6){edge=new Uint8Array(N);const eth=Math.max(3,p90+2);
+  for(let y=1;y<rh-1;y++)for(let x=1;x<rw-1;x++){const i=y*rw+x,k=at(i),kl=at(i-1),kr=at(i+1),ku=at(i-rw),kd=at(i+rw);let g=0;
+   for(let c=0;c<3;c++){const v=Math.abs(q[kr+c]-q[kl+c])+Math.abs(q[kd+c]-q[ku+c]);if(v>g)g=v}if(g>=eth)edge[i]=1}
+  edge=mDil(edge,rw,rh)}
+ for(const i of bidx)if(!isbg[i]&&dist(at(i))<=tol&&!(edge&&edge[i])){isbg[i]=1;Q[qt++]=i}
  const step=(a,b)=>Math.max(Math.abs(q[a]-q[b]),Math.abs(q[a+1]-q[b+1]),Math.abs(q[a+2]-q[b+2]));
- const tryj=(ki,j)=>{if(isbg[j])return;const kj=at(j);const d=dist(kj);if(d<=tol||(d<=tol2&&step(ki,kj)<=2)){isbg[j]=1;Q[qt++]=j}};
+ const tryj=(ki,j)=>{if(isbg[j]||(edge&&edge[j]))return;const kj=at(j);const d=dist(kj);if(d<=tol||(d<=tol2&&step(ki,kj)<=2)){isbg[j]=1;Q[qt++]=j}};
  while(qh<qt){const i=Q[qh++],x=i%rw,ki=at(i);if(x>0)tryj(ki,i-1);if(x<rw-1)tryj(ki,i+1);if(i>=rw)tryj(ki,i-rw);if(i+rw<N)tryj(ki,i+rw)}
+ if(edge){for(let it=0;it<6;it++){const add=[];for(let i=0;i<N;i++){if(isbg[i])continue;const x=i%rw;if(((x>0&&isbg[i-1])||(x<rw-1&&isbg[i+1])||(i>=rw&&isbg[i-rw])||(i+rw<N&&isbg[i+rw]))&&dist(at(i))<=tol*3)add.push(i)}if(!add.length)break;for(const i of add)isbg[i]=1}}
  let fg=new Uint8Array(N);for(let i=0;i<N;i++)fg[i]=isbg[i]?0:1;
  fg=mDil(mEro(fg,rw,rh),rw,rh);
  const {lab,sizes}=mLabel(fg,rw,rh);let main=0;for(let c=1;c<sizes.length;c++)if(sizes[c]>(sizes[main]||0))main=c;
@@ -1019,10 +1025,10 @@ function cutRegion(q,W,rx,ry,rw,rh,depth){
 /* horizontal bands of rows that are one flat colour at both edges (app screenshots: the product area) */
 function edgeBands(p,w,h){const m=Math.max(2,Math.round(w*.03));const cols=[];for(let x=1;x<=m;x++)cols.push(x,w-1-x);
  const rows=new Array(h);for(let y=0;y<h;y++){let r=0,g=0,b=0;for(const x of cols){const o=(y*w+x)*4;r+=p[o];g+=p[o+1];b+=p[o+2]}r/=cols.length;g/=cols.length;b/=cols.length;
-  let uni=true;for(const x of cols){const o=(y*w+x)*4;if(Math.abs(p[o]-r)>10||Math.abs(p[o+1]-g)>10||Math.abs(p[o+2]-b)>10){uni=false;break}}rows[y]=uni?[r,g,b]:null}
+  let uni=true;for(const x of cols){const o=(y*w+x)*4;if(Math.abs(p[o]-r)>6||Math.abs(p[o+1]-g)>6||Math.abs(p[o+2]-b)>6){uni=false;break}}rows[y]=uni?[r,g,b]:null}
  const out=[];let s=-1,c=null,gap=0,last=-1;
  const end=()=>{if(s>=0&&last-s+1>=h*.15)out.push([s,last]);s=-1;c=null};
- for(let y=0;y<h;y++){const r=rows[y];if(r&&c&&Math.abs(r[0]-c[0])<=8&&Math.abs(r[1]-c[1])<=8&&Math.abs(r[2]-c[2])<=8){last=y;gap=0}
+ for(let y=0;y<h;y++){const r=rows[y];if(r&&c&&Math.abs(r[0]-c[0])<=4&&Math.abs(r[1]-c[1])<=4&&Math.abs(r[2]-c[2])<=4){last=y;gap=0}
   else if(r&&!c){s=y;c=r;last=y;gap=0}
   else if(c&&++gap<=4){}
   else{end();if(r){s=y;c=r;last=y;gap=0}}}
